@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第一单元 · 泛读课文 1 课前预习系统</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #1f242c;
+      --muted: #5b6472;
+      --border: #e2ddd2;
+      --primary: #1f4e79;
+      --primary-soft: #eef4fa;
+      --accent: #9b2c2c;
+      --hl-bg: #fff3c4;
+      --hl-border: #d99b26;
+      --hl-hover: #ffe58f;
+      --ok: #1d6f42;
+      --ok-bg: #edf8f1;
+      --ok-border: #9fd3b5;
+      --err: #a62626;
+      --err-bg: #fdf1f1;
+      --err-border: #eab5b5;
+      --shadow: 0 4px 18px rgba(24, 34, 48, 0.06);
+      --radius: 12px;
+      --font-size: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      font-size: var(--font-size);
+      line-height: 1.8;
+    }
+
+    body.lang-tc {
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    .brand-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #faf9f6;
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 11px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #173d60;
+      color: #fff;
+    }
+
+    .btn-hl-active {
+      background: var(--hl-bg);
+      border-color: var(--hl-border);
+      color: #6b4500;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      max-width: 1180px;
+      margin: 8px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: #e9e4d8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #2f7d5b);
+      transition: width 0.3s ease;
+    }
+
+    /* Section Nav */
+    .nav-strip {
+      max-width: 1180px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-chip {
+      text-decoration: none;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    .nav-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Main Layout */
+    .layout {
+      max-width: 1180px;
+      margin: 16px auto 60px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .layout.with-drawer {
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.95fr);
+    }
+
+    @media (max-width: 960px) {
+      .layout.with-drawer {
+        grid-template-columns: 1fr;
+      }
+      .sticky-article-panel {
+        position: static !important;
+        max-height: none !important;
+      }
+    }
+
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 26px;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 18px 16px; }
+    }
+
+    /* Article styling */
+    .article-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .article-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fbefef;
+      border: 1px solid #efd0d0;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .article-hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .article-title {
+      margin: 0 0 14px;
+      font-size: 1.45em;
+      line-height: 1.45;
+      color: #14181f;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .article-body p {
+      margin: 0 0 12px;
+      text-indent: 2em;
+    }
+
+    .article-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84em;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    .sticky-article-panel {
+      position: sticky;
+      top: 98px;
+      max-height: calc(100vh - 116px);
+      overflow-y: auto;
+      display: none;
+    }
+
+    .layout.with-drawer .sticky-article-panel {
+      display: block;
+    }
+
+    /* Highlighted Vocabulary */
+    .vocab-hl {
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      font: inherit;
+      color: inherit;
+      line-height: inherit;
+      background: var(--hl-bg);
+      border-bottom: 2px solid var(--hl-border);
+      border-radius: 4px;
+      padding: 0 3px;
+      margin: 0 1px;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    .vocab-hl:hover,
+    .vocab-hl.active {
+      background: var(--hl-hover);
+      box-shadow: 0 0 0 2px rgba(217, 155, 38, 0.35);
+    }
+
+    /* Vocab Popover */
+    .vocab-popover {
+      position: fixed;
+      z-index: 120;
+      width: min(300px, calc(100vw - 24px));
+      background: #1d2633;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: none;
+      animation: popIn 0.14s ease-out;
+    }
+
+    .vocab-popover.open {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .vp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .vp-word {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffe58f;
+    }
+
+    .vp-close {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .vp-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .vp-pinyin {
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .vp-pos {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      color: #bae6fd;
+      padding: 1px 7px;
+      border-radius: 5px;
+      margin-right: 6px;
+    }
+
+    .vp-en {
+      font-size: 0.92rem;
+      color: #f1f5f9;
+      line-height: 1.45;
+    }
+
+    /* Section Header */
+    .sec-head {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sec-title {
+      margin: 0 0 6px;
+      font-size: 1.24em;
+      color: var(--primary);
+    }
+
+    .sec-meta {
+      margin: 0;
+      font-size: 0.94em;
+      color: var(--muted);
+    }
+
+    .tag-type {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82em;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-right: 8px;
+    }
+
+    .sub-block-head {
+      margin: 18px 0 12px;
+      padding: 10px 14px;
+      background: #faf8f3;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+    }
+
+    .sub-block-head h3 {
+      margin: 0 0 4px;
+      font-size: 1.02em;
+    }
+
+    .sub-block-head p {
+      margin: 0;
+      font-size: 0.92em;
+      color: var(--muted);
+    }
+
+    /* Question Card */
+    .q-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #fcfcfa;
+    }
+
+    .q-prompt {
+      font-weight: 600;
+      margin: 0 0 12px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .options-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 640px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .opt-label:hover:not(.locked) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-label.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    .opt-label.correct-opt {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .opt-label.wrong-opt {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err);
+    }
+
+    .opt-label input {
+      margin-top: 4px;
+      accent-color: var(--primary);
+    }
+
+    .q-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.92em;
+      line-height: 1.65;
+    }
+
+    .feedback-box.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: #154d2e;
+    }
+
+    .feedback-box.err {
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: #7c1d1d;
+    }
+
+    /* Matching */
+    .match-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .match-layout { grid-template-columns: 1fr; }
+    }
+
+    .match-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .match-row.is-ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .match-row.is-err {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .match-term {
+      font-weight: 700;
+      min-width: 96px;
+    }
+
+    .match-select {
+      flex: 1;
+      max-width: 260px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #cfc9bc;
+      font-size: 0.92em;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .match-ref-box {
+      background: #faf8f3;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.92em;
+    }
+
+    .match-ref-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.95em;
+      color: var(--primary);
+    }
+
+    .match-ref-item {
+      margin-bottom: 5px;
+    }
+
+    .match-notes-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .match-notes-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Ordering */
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .order-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .order-card.is-ok {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+    }
+
+    .order-card.is-err {
+      border-color: var(--err-border);
+      background: var(--err-bg);
+    }
+
+    .order-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .order-step {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.85em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .order-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #faf9f6;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Open-ended */
+    .note-area {
+      width: 100%;
+      min-height: 82px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cfc9bc;
+      font-family: inherit;
+      font-size: 0.96em;
+      line-height: 1.6;
+      resize: vertical;
+      background: #fff;
+    }
+
+    .note-area:focus {
+      outline: 2px solid rgba(31, 78, 121, 0.25);
+      border-color: var(--primary);
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: var(--primary-soft);
+      border: 1px solid #c9dcef;
+      border-radius: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1f242c;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+
+    .toast.show { opacity: 1; }
+
+    @media print {
+      .topbar, .nav-strip, .q-actions, .order-btns, .summary-bar .btn, .vocab-popover { display: none !important; }
+      .layout { display: block !important; }
+      .sticky-article-panel { display: none !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-title" id="ui-brand-title"></span>
+        <span class="brand-sub" id="ui-brand-sub"></span>
+      </div>
+      <div class="controls">
+        <div class="pill-group" aria-label="简繁体切换">
+          <button class="pill-btn" id="btn-sc" onclick="setLang('sc')">简体</button>
+          <button class="pill-btn" id="btn-tc" onclick="setLang('tc')">繁體</button>
+        </div>
+        <div class="pill-group" aria-label="字号调整">
+          <button class="pill-btn" id="font-sm" onclick="setFontSize('14px', 'sm')">A-</button>
+          <button class="pill-btn" id="font-md" onclick="setFontSize('16px', 'md')">A</button>
+          <button class="pill-btn" id="font-lg" onclick="setFontSize('18px', 'lg')">A+</button>
+        </div>
+        <button class="btn" id="btn-toggle-hl" onclick="toggleHighlights()"></button>
+        <button class="btn" id="btn-toggle-drawer" onclick="toggleDrawer()"></button>
+        <button class="btn" id="btn-reset-all" onclick="resetAll()"></button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <span id="ui-progress-text"></span>
+      <div class="progress-track"><div class="progress-fill" id="ui-progress-fill"></div></div>
+      <span id="ui-score-text"></span>
+    </div>
+  </header>
+
+  <nav class="nav-strip" id="nav-strip"></nav>
+
+  <main class="layout" id="main-layout">
+    <div class="main-col" id="main-col"></div>
+    <aside class="card sticky-article-panel" id="drawer-panel"></aside>
+  </main>
+
+  <div class="vocab-popover" id="vocab-popover" role="dialog" aria-modal="false">
+    <div class="vp-head">
+      <span class="vp-word" id="vp-word"></span>
+      <button class="vp-close" type="button" onclick="closePopover()" aria-label="关闭">×</button>
+    </div>
+    <div class="vp-pinyin" id="vp-pinyin"></div>
+    <div>
+      <span class="vp-pos" id="vp-pos"></span>
+      <span class="vp-en" id="vp-en"></span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 课文64个生词词典（严格对应原文标题与各段落所列生词）
+    const VOCAB_DICT = {
+      // Title
+      v1:  { sc: "警方", tc: "警方", py: "jǐngfāng", pos: "n.", en: "police" },
+      v2:  { sc: "已故", tc: "已故", py: "yǐgù", pos: "adj.", en: "deceased" },
+      v3:  { sc: "满分", tc: "滿分", py: "mǎnfēn", pos: "n.", en: "full marks" },
+      v4:  { sc: "学霸", tc: "學霸", py: "xuébà", pos: "n.", en: "top student" },
+      v5:  { sc: "涉嫌", tc: "涉嫌", py: "shèxián", pos: "v.", en: "to be suspected of" },
+      v6:  { sc: "作弊", tc: "作弊", py: "zuòbì", pos: "v.", en: "to cheat" },
+      // P1
+      v7:  { sc: "据", tc: "據", py: "jù", pos: "prep.", en: "according to" },
+      v8:  { sc: "人工智能", tc: "人工智能", py: "réngōng zhìnéng", pos: "n.", en: "artificial intelligence (AI)" },
+      v9:  { sc: "死亡", tc: "死亡", py: "sǐwáng", pos: "v.", en: "to die" },
+      v10: { sc: "该", tc: "該", py: "gāi", pos: "det.", en: "the aforementioned" },
+      v11: { sc: "以", tc: "以", py: "yǐ", pos: "conj.", en: "in order to" },
+      v12: { sc: "查明", tc: "查明", py: "chámíng", pos: "v.", en: "to establish; ascertain" },
+      v13: { sc: "其", tc: "其", py: "qí", pos: "pron.", en: "his; its" },
+      v14: { sc: "同伙", tc: "同伙", py: "tónghuǒ", pos: "n.", en: "accomplice" },
+      // P2
+      v15: { sc: "涉案", tc: "涉案", py: "shè’àn", pos: "v.", en: "to be involved in a case" },
+      v16: { sc: "音译", tc: "音譯", py: "yīnyì", pos: "n./v.", en: "transliteration" },
+      v17: { sc: "法学", tc: "法學", py: "fǎxué", pos: "n.", en: "law (academic field)" },
+      v18: { sc: "首名", tc: "首名", py: "shǒumíng", pos: "num. phr.", en: "the first" },
+      // P3
+      v19: { sc: "年度", tc: "年度", py: "niándù", pos: "n.", en: "year (of an exam or cycle)" },
+      v20: { sc: "高考", tc: "高考", py: "gāokǎo", pos: "n.", en: "college entrance exam" },
+      v21: { sc: "均", tc: "均", py: "jūn", pos: "adv.", en: "all; both" },
+      v22: { sc: "等级", tc: "等級", py: "děngjí", pos: "n.", en: "level; grade" },
+      // P4
+      v23: { sc: "大幅", tc: "大幅", py: "dàfú", pos: "adv.", en: "substantially" },
+      v24: { sc: "跃升", tc: "躍升", py: "yuèshēng", pos: "v.", en: "to rise sharply" },
+      // P5
+      v25: { sc: "再次", tc: "再次", py: "zàicì", pos: "adv.", en: "once again" },
+      v26: { sc: "优异", tc: "優異", py: "yōuyì", pos: "adj.", en: "outstanding" },
+      // P6
+      v27: { sc: "出版", tc: "出版", py: "chūbǎn", pos: "v.", en: "to publish" },
+      v28: { sc: "秘诀", tc: "秘訣", py: "mìjué", pos: "n.", en: "secret to success" },
+      // P7
+      v29: { sc: "随着", tc: "隨著", py: "suízhe", pos: "prep.", en: "with; as" },
+      v30: { sc: "频发", tc: "頻發", py: "pínfā", pos: "v.", en: "to occur frequently" },
+      v31: { sc: "外界", tc: "外界", py: "wàijiè", pos: "n.", en: "the wider public" },
+      v32: { sc: "质疑", tc: "質疑", py: "zhìyí", pos: "v.", en: "to question" },
+      v33: { sc: "真实性", tc: "真實性", py: "zhēnshíxìng", pos: "n.", en: "authenticity" },
+      // P8
+      v34: { sc: "事务所", tc: "事務所", py: "shìwùsuǒ", pos: "n.", en: "professional firm" },
+      v35: { sc: "举报", tc: "舉報", py: "jǔbào", pos: "v.", en: "to report wrongdoing" },
+      v36: { sc: "随即", tc: "隨即", py: "suíjí", pos: "adv.", en: "immediately afterward" },
+      v37: { sc: "启动", tc: "啓動", py: "qǐdòng", pos: "v.", en: "to launch" },
+      // P9
+      v38: { sc: "表态", tc: "表態", py: "biǎotài", pos: "v.", en: "to state one's position" },
+      v39: { sc: "将", tc: "將", py: "jiāng", pos: "adv.", en: "will; be going to" },
+      v40: { sc: "于", tc: "於", py: "yú", pos: "prep.", en: "on; at" },
+      v41: { sc: "未", tc: "未", py: "wèi", pos: "adv.", en: "not; not yet" },
+      v42: { sc: "现身", tc: "現身", py: "xiànshēn", pos: "v.", en: "to show up" },
+      // P10
+      v43: { sc: "当天", tc: "當天", py: "dàngtiān", pos: "n.", en: "that day" },
+      v44: { sc: "身亡", tc: "身亡", py: "shēnwáng", pos: "v.", en: "to die" },
+      v45: { sc: "疑似", tc: "疑似", py: "yísì", pos: "v.", en: "to appear to be" },
+      v46: { sc: "遗书", tc: "遺書", py: "yíshū", pos: "n.", en: "note left before death" },
+      v47: { sc: "便条", tc: "便條", py: "biàntiáo", pos: "n.", en: "short written note" },
+      // P11
+      v48: { sc: "近日", tc: "近日", py: "jìnrì", pos: "n.", en: "in recent days" },
+      v49: { sc: "搜查", tc: "搜查", py: "sōuchá", pos: "v.", en: "to search" },
+      v50: { sc: "本人", tc: "本人", py: "běnrén", pos: "pron.", en: "the person concerned" },
+      v51: { sc: "亲属", tc: "親屬", py: "qīnshǔ", pos: "n.", en: "relative" },
+      v52: { sc: "住所", tc: "住所", py: "zhùsuǒ", pos: "n.", en: "residence" },
+      v53: { sc: "存放", tc: "存放", py: "cúnfàng", pos: "v.", en: "to store" },
+      // P12
+      v54: { sc: "搜查令", tc: "搜查令", py: "sōuchálìng", pos: "n.", en: "search warrant" },
+      v55: { sc: "罪名", tc: "罪名", py: "zuìmíng", pos: "n.", en: "criminal charge" },
+      v56: { sc: "欺骗", tc: "欺騙", py: "qīpiàn", pos: "v.", en: "to deceive" },
+      v57: { sc: "手段", tc: "手段", py: "shǒuduàn", pos: "n.", en: "means; method" },
+      v58: { sc: "妨害", tc: "妨害", py: "fánghài", pos: "v.", en: "to obstruct" },
+      v59: { sc: "公务", tc: "公務", py: "gōngwù", pos: "n.", en: "official duties" },
+      v60: { sc: "及", tc: "及", py: "jí", pos: "conj.", en: "and" },
+      v61: { sc: "诈骗", tc: "詐騙", py: "zhàpiàn", pos: "v./n.", en: "to defraud; fraud" },
+      // P13
+      v62: { sc: "扣押", tc: "扣押", py: "kòuyā", pos: "v.", en: "to seize" },
+      v63: { sc: "物品", tc: "物品", py: "wùpǐn", pos: "n.", en: "items; belongings" },
+      v64: { sc: "分析", tc: "分析", py: "fēnxī", pos: "v.", en: "to analyze" }
+    };
+
+    // 标题与各段落对应高亮的生词ID（按原文结构逐段对应）
+    const TITLE_HIGHLIGHTS = ["v1", "v2", "v3", "v4", "v5", "v6"];
+    const PARA_HIGHLIGHTS = [
+      ["v7", "v8", "v9", "v10", "v11", "v12", "v13", "v14"], // P1
+      ["v15", "v16", "v17", "v18"],                         // P2
+      ["v19", "v20", "v21", "v22"],                         // P3
+      ["v23", "v24"],                                       // P4
+      ["v25", "v26"],                                       // P5
+      ["v27", "v28"],                                       // P6
+      ["v29", "v30", "v31", "v32", "v33"],                  // P7
+      ["v34", "v35", "v36", "v37"],                         // P8
+      ["v38", "v39", "v40", "v41", "v42"],                  // P9
+      ["v43", "v44", "v45", "v46", "v47"],                  // P10
+      ["v48", "v49", "v50", "v51", "v52", "v53"],           // P11
+      ["v54", "v55", "v56", "v57", "v58", "v59", "v60", "v61"], // P12
+      ["v62", "v63", "v64"]                                 // P13
+    ];
+
+    const DATA = {
+      sc: {
+        ui: {
+          brandTitle: "CHIN 412/431 · 课前预习系统",
+          brandSub: "第一单元 · 泛读课文 1（即时提交查看解析）",
+          hlOn: "生词高亮：开",
+          hlOff: "生词高亮：关",
+          hlHint: "点击黄色高亮生词可查看拼音与英文意思",
+          showDrawer: "展开侧边原文",
+          hideDrawer: "收起侧边原文",
+          resetAll: "重置全部",
+          resetConfirm: "确定要清空所有答题记录和笔记吗？",
+          articleBadge: "课文原文",
+          submitBtn: "提交答案",
+          submittedBtn: "已提交",
+          submitGroupBtn: "提交本组答案",
+          submitOrderBtn: "提交排序答案",
+          correctLabel: "回答正确！",
+          wrongLabel: "回答有误。",
+          answerPrefix: "正确答案：",
+          explPrefix: "解析：",
+          orderUp: "上移",
+          orderDown: "下移",
+          selectPlaceholder: "请选择对应字母…",
+          refListTitle: "右侧常用表达",
+          notePlaceholder: "请用关键词或一两句简短的话记录你的想法…",
+          savedNoteHint: "内容已自动保存",
+          copyNotesBtn: "复制课前思考笔记",
+          printBtn: "打印 / 存为 PDF",
+          copiedToast: "已复制到剪贴板，可直接粘贴用于课堂讨论！",
+          summaryTitle: "预习完成情况",
+          nav: [
+            { id: "sec-article", label: "课文原文" },
+            { id: "sec-p1", label: "一、词汇搭配" },
+            { id: "sec-p2", label: "二、新闻常用表达" },
+            { id: "sec-p3", label: "三、正式与常用表达" },
+            { id: "sec-p4", label: "四、阅读理解" },
+            { id: "sec-p5", label: "五、开放性思考" }
+          ]
+        },
+        article: {
+          title: "韩国警方调查已故“满分学霸”涉嫌AI作弊案",
+          paragraphs: [
+            "新华社北京11月29日电 据韩国媒体29日报道，韩国一名涉嫌利用人工智能（AI）作弊获得满分的考生死亡后，警方继续调查该案，以查明其是否作弊以及是否有同伙。",
+            "涉案考生名为李真祐（音译），在今年举行的韩国法学资格考试中取得满分，成为首名满分考生。",
+            "他曾参加2013年度和2018年度大学修学能力考试（高考），成绩均为较低等级。",
+            "2024年度高考中，他成绩突然大幅跃升，被高丽大学录取。",
+            "2026年度高考中，他再次获得优异成绩，进入首尔大学。",
+            "李真祐在法学资格考试中获得满分后，今年9月出版一本书介绍高分秘诀，受到韩国国内关注。",
+            "随着韩国近期利用AI考试作弊事件频发，外界开始质疑其成绩的真实性。",
+            "本月18日，两家律师事务所举报其涉嫌作弊，警方随即启动调查。",
+            "李真祐曾表态将于19日直播做高考题以证明实力，但未按时现身。",
+            "当天下午，他被发现在首尔一家旅馆身亡，现场留有一张疑似遗书的便条。",
+            "据韩国多家媒体报道，李真祐去世后，警方并未停止相关调查，近日搜查了其本人和亲属住所以及存放高考试卷的高中。",
+            "搜查令所列罪名包括以欺骗手段妨害公务、妨害商业活动及诈骗。",
+            "警方已扣押其手机等个人物品和高考试卷，将分析其是否作弊、作弊手段以及是否存在同伙。"
+          ],
+          author: "（林芮竹）",
+          source: "来源：新华网客户端，2026-11-30 08:22:59。责任编辑：张樵苏。",
+          url: "https://app.xinhuanet.com/news/article.html?articleId=202611302153f063f66b498aa422f30f586d9293"
+        },
+        p1: {
+          title: "第一部分：词汇搭配",
+          type: "题型：常用搭配选择",
+          desc: "请从每题的四个选项中选出最符合语境和常用搭配的一项。",
+          items: [
+            { id: "p1_1", prompt: "1. 警方接到相关材料后，立即＿＿＿了正式调查。", options: ["A. 启动", "B. 受到", "C. 表态", "D. 出版"], ans: 0, expl: "“启动调查”是新闻中常见的动宾搭配，表示开始展开调查。" },
+            { id: "p1_2", prompt: "2. 这部反映校园生活的电影上映后，＿＿＿了广大年轻观众的关注。", options: ["A. 查明", "B. 受到", "C. 利用", "D. 举报"], ans: 1, expl: "“受到……关注”是固定常见搭配（课文原句为“受到韩国国内关注”）。" },
+            { id: "p1_3", prompt: "3. 因为报告中的数据来源不够清楚，许多专家对这份数据的真实性表示＿＿＿。", options: ["A. 调查", "B. 表态", "C. 质疑", "D. 跃升"], ans: 2, expl: "“表示质疑”或“提出质疑”为常见搭配，表示对真实性、合理性产生怀疑。" },
+            { id: "p1_4", prompt: "4. 经过两个月的仔细调查，警察终于＿＿＿了这起事故发生的原因。", options: ["A. 涉嫌", "B. 查明", "C. 举报", "D. 启动"], ans: 1, expl: "“查明原因／真相”指通过调查把原因或事实弄清楚。" },
+            { id: "p1_5", prompt: "5. 如果想成为一名专业律师，毕业后必须通过全国法律＿＿＿。", options: ["A. 资格考试", "B. 优异成绩", "C. 欺骗手段", "D. 商业活动"], ans: 0, expl: "“资格考试”指获得某种职业或专业许可的考试（如“法学资格考试”）。" },
+            { id: "p1_6", prompt: "6. 通过一年多的认真准备，她在这次汉语水平考试中＿＿＿了满分。", options: ["A. 启动", "B. 质疑", "C. 举报", "D. 取得"], ans: 3, expl: "“取得满分／成绩”是常见搭配；“获得”也可搭配“满分／成绩”。" },
+            { id: "p1_7", prompt: "7. 这名人员因＿＿＿非法使用他人信息，目前正在接受相关部门审查。", options: ["A. 涉嫌", "B. 出版", "C. 跃升", "D. 现身"], ans: 0, expl: "“涉嫌＋违法或违规行为”表示被怀疑做了某件违法或违规的事。" },
+            { id: "p1_8", prompt: "8. 新闻报道发布后，学校决定成立专门小组，对这件事进行全面＿＿＿。", options: ["A. 调查", "B. 表态", "C. 跃升", "D. 出版"], ans: 0, expl: "“进行全面调查”是新闻与正式报道中的常见搭配，表示深入核查事情经过。" },
+            { id: "p1_9", prompt: "9. 一些不法分子＿＿＿ AI 技术模仿他人声音来进行诈骗，大家必须提高警惕。", options: ["A. 举报", "B. 表态", "C. 利用", "D. 查明"], ans: 2, expl: "“利用……来……”表示把某种技术或条件当作工具来达到目的。" },
+            { id: "p1_10", prompt: "10. 面对记者的提问，公司负责人公开＿＿＿，称公司绝不支持任何作弊行为。", options: ["A. 出版", "B. 表态", "C. 扣押", "D. 涉嫌"], ans: 1, expl: "“公开表态”表示公开发表自己的态度或立场。" },
+            { id: "p1_11", prompt: "11. 如果发现有人在考试中违规作弊，学生可以向学校教务处＿＿＿。", options: ["A. 举报", "B. 跃升", "C. 取得", "D. 受到"], ans: 0, expl: "“向……举报”表示向有关机构反映违法或违规行为。" },
+            { id: "p1_12", prompt: "12. 他每天坚持练习阅读和写作，半年后汉语水平＿＿＿。", options: ["A. 公开表态", "B. 大幅跃升", "C. 提出质疑", "D. 予以扣押"], ans: 1, expl: "“大幅跃升”形容成绩、水平或排名在短时间内有很明显的提高。" },
+            { id: "p1_13", prompt: "13. 她在全国大学生数学竞赛中表现出色，最终获得了＿＿＿。", options: ["A. 优异成绩", "B. 欺骗手段", "C. 相关罪名", "D. 疑似便条"], ans: 0, expl: "“获得优异成绩”是常见搭配。" }
+          ]
+        },
+        p2: {
+          title: "第二部分：新闻常用表达",
+          type: "题型：上下文理解选择题",
+          desc: "请根据课文上下文，选出对加粗新闻表达理解最准确的一项。",
+          items: [
+            {
+              id: "p2_1",
+              prompt: "1. 在“警方继续调查<b>该案</b>，以查明<b>其</b>是否作弊”一句中，“该案”和“其”分别指代什么？",
+              options: [
+                "A. 韩国 AI 作弊频发的现象；警方",
+                "B. 涉嫌 AI 作弊的高分考生死亡及作弊案；这名涉嫌作弊的考生",
+                "C. 韩国法学资格考试；韩国媒体",
+                "D. 高考试卷；李真祐的同伙"
+              ],
+              ans: 1,
+              expl: "“该＋名词”指代前文刚提到的事物，“该案”指“涉嫌 AI 作弊的高分考生死亡及作弊案”；“其”是书面语中的第三人称代词，这里指代前文提到的“涉嫌作弊的考生”。"
+            },
+            {
+              id: "p2_2",
+              prompt: "2. 在“警方已扣押<b>其</b>手机等个人物品和高考试卷，将分析<b>其</b>是否作弊”一句中，两个“其”指代的都是：",
+              options: ["A. 亲属", "B. 律师事务所", "C. 李真祐", "D. 韩国警方"],
+              ans: 2,
+              expl: "该句主语是警方，两个“其”分别指“李真祐的（手机）”和“李真祐（是否作弊）”。"
+            },
+            {
+              id: "p2_3",
+              prompt: "3. 在“搜查令<b>所列罪名</b>包括……”一句中，“所列罪名”的意思是：",
+              options: [
+                "A. 警方已经证实的罪名",
+                "B. 搜查令上写出的罪名",
+                "C. 考生自己承认的罪名",
+                "D. 法院决定取消的罪名"
+              ],
+              ans: 1,
+              expl: "“所＋动词＋名词”用来指代动作所涉及的对象，“所列罪名”指“搜查令上列出来的罪名”。"
+            },
+            {
+              id: "p2_4",
+              prompt: "4. 根据“所＋动词＋（的）＋名词”的用法，“警方<b>所取得的证据</b>”最准确的意思是：",
+              options: [
+                "A. 警方正在寻找的证据",
+                "B. 警方已经拿到的证据",
+                "C. 警方怀疑是假的证据",
+                "D. 别人送给警方的证据"
+              ],
+              ans: 1,
+              expl: "“所取得的证据”指“警方已经拿到／取得的证据”。"
+            },
+            {
+              id: "p2_5",
+              prompt: "5. 在“他曾参加2013年度和2018年度大学修学能力考试（高考），成绩<b>均</b>为较低等级”中，“均”的意思最接近：",
+              options: ["A. 平均来说", "B. 两次都", "C. 有时候", "D. 突然变成"],
+              ans: 1,
+              expl: "前文提到“2013年度和2018年度”两次高考，“均”相当于“都”，这里指“这两次都”。"
+            },
+            {
+              id: "p2_6",
+              prompt: "6. 在“<b>据</b>韩国媒体29日<b>报道</b>，韩国一名涉嫌利用人工智能（AI）作弊获得满分的考生死亡后，警方继续调查该案”一句中，“据……报道”的作用是：",
+              options: [
+                "A. 说明这件事发生的具体地点",
+                "B. 说明这条新闻信息的来源",
+                "C. 表示记者自己亲眼看到了这件事",
+                "D. 表示警方已经完全查明了真相"
+              ],
+              ans: 1,
+              expl: "“据……报道”是新闻报道中的固定结构，用来说明消息或数据的来源。"
+            },
+            {
+              id: "p2_7",
+              prompt: "7. 比较下面两句课文原句中的“以”，说法正确的一项是：<br>① 警方继续调查该案，<b>以</b>查明其是否作弊以及是否有同伙。<br>② 搜查令所列罪名包括<b>以</b>欺骗手段妨害公务、妨害商业活动及诈骗。",
+              options: [
+                "A. ①②两句中的“以”都表示目的",
+                "B. ①②两句中的“以”都表示手段",
+                "C. ①句中的“以”表示目的，②句中的“以”表示手段",
+                "D. ①句中的“以”表示手段，②句中的“以”表示目的"
+              ],
+              ans: 2,
+              expl: "①句中“以”后接动词短语“查明……”，表示调查的目的（相当于“为了”）；②句中“以”后接名词短语“欺骗手段”，表示做事的方法或手段（相当于“用”）。"
+            },
+            {
+              id: "p2_8",
+              prompt: "8. 在“李真祐曾表态将<b>于</b>19日直播做高考题以证明实力”一句中，“于19日”的意思最接近日常口语中的：",
+              options: ["A. 从19号开始", "B. 到19号为止", "C. 在19号那一天", "D. 比19号更早"],
+              ans: 2,
+              expl: "“于＋时间”是书面语表达，相当于“在＋时间”，说明事情发生的具体时间。"
+            }
+          ]
+        },
+        p3: {
+          title: "第三部分：正式用语与常用表达",
+          type: "题型：配对题",
+          desc: "请将左侧课文中的正式用语与右侧意思最接近的常用中文表达进行配对。",
+          groups: [
+            {
+              id: "p3_g1",
+              title: "第一组（1—8）",
+              rows: [
+                { id: "1", term: "1. 已故", ans: "C", note: "“已故”作定语修饰人名或身份（如“已故作家”），不单独作谓语。" },
+                { id: "2", term: "2. 以及／及", ans: "H", note: "在列举多项事物时，“及”多用于最后两项之间，语气比“和”更正式。" },
+                { id: "3", term: "3. 是否", ans: "F", note: "“是否”多用于书面语，后直接接动词或形容词，不用口语“是不是……呢”的格式。" },
+                { id: "4", term: "4. 首名", ans: "G", note: "“首名”偏书面，常与身份名词搭配，如“首名满分考生”。" },
+                { id: "5", term: "5. 随即", ans: "A", note: "“随即”强调前一个动作完成后紧接着发生下一个动作，不用于催促别人。" },
+                { id: "6", term: "6. 未", ans: "D", note: "“未”只放在动词或形容词前（如“未现身”），不能像“没有”那样单独回答问题。" },
+                { id: "7", term: "7. 当天", ans: "E", note: "“当天”指前文提到的那一天，常用于正式叙述或报道中。" },
+                { id: "8", term: "8. 近日", ans: "B", note: "“近日”常置于句首作时间状语，比口语的“最近几天”更简洁正式。" }
+              ],
+              refs: [
+                { code: "A", text: "紧接着、马上" },
+                { code: "B", text: "最近几天" },
+                { code: "C", text: "已经去世的" },
+                { code: "D", text: "没、还没有" },
+                { code: "E", text: "那一天" },
+                { code: "F", text: "是不是、有没有" },
+                { code: "G", text: "第一个" },
+                { code: "H", text: "和、还有" }
+              ]
+            },
+            {
+              id: "p3_g2",
+              title: "第二组（9—17）",
+              rows: [
+                { id: "9", term: "9. 身亡", ans: "E", note: "“身亡”偏书面，常用于新闻中意外、突发事件或案件导致的死亡。" },
+                { id: "10", term: "10. 跃升", ans: "C", note: "“跃升”比“提高”程度更强，强调大幅度、跳跃式的上升。" },
+                { id: "11", term: "11. 频发", ans: "A", note: "“频发”一般用于问题、事故、不良事件等，不用于积极的事情。" },
+                { id: "12", term: "12. 疑似", ans: "G", note: "“疑似”表示看起来很像、但尚未最终证实，常用于警方调查或新闻报道中。" },
+                { id: "13", term: "13. 现身", ans: "I", note: "“现身”多指在大家期待或关注中亲自出现在公众场合或约定地点。" },
+                { id: "14", term: "14. 涉案", ans: "B", note: "“涉案”专指与法律案件或调查事件有关，不能用于普通日常活动。" },
+                { id: "15", term: "15. 均", ans: "F", note: "“均”只用于书面语，日常口语交流一般直接用“都”。" },
+                { id: "16", term: "16. 本人", ans: "H", note: "“本人”多用于正式文件、新闻或手续中指代当事人自己（如“本人签字”）。" },
+                { id: "17", term: "17. 住所", ans: "D", note: "“住所”是书面语，日常口语一般说“住的地方”或“家”。" }
+              ],
+              refs: [
+                { code: "A", text: "经常发生（多指问题或事故）" },
+                { code: "B", text: "跟案件有关的" },
+                { code: "C", text: "快速、大幅度地提高" },
+                { code: "D", text: "住的地方" },
+                { code: "E", text: "死亡、去世（多指因意外或案件）" },
+                { code: "F", text: "全部都" },
+                { code: "G", text: "看起来像、但还没有确定" },
+                { code: "H", text: "当事人自己" },
+                { code: "I", text: "公开出现、露面" }
+              ]
+            }
+          ]
+        },
+        p4: {
+          title: "第四部分：阅读理解",
+          type1Title: "题型一：选择题",
+          type1Desc: "请根据课文内容，选出最准确的一项。",
+          mcItems: [
+            {
+              id: "p4_1",
+              prompt: "1. 这篇新闻主要报道了什么事件？",
+              options: [
+                "A. 韩国首尔大学计划改革法学资格考试制度",
+                "B. 一名涉嫌利用 AI 作弊获得高分的韩国考生死亡后，警方继续对该案展开调查",
+                "C. 韩国警方已经证实李真祐和同伙通过 AI 作弊考入首尔大学",
+                "D. 两家律师事务所批评韩国高考制度存在严重问题"
+              ],
+              ans: 1,
+              expl: "课文依据：第1段：“据韩国媒体29日报道，韩国一名涉嫌利用人工智能（AI）作弊获得满分的考生死亡后，警方继续调查该案，以查明其是否作弊以及是否有同伙。”（C 项把尚未查明的情况当成了已证实的事实。）"
+            },
+            {
+              id: "p4_2",
+              prompt: "2. 根据课文，外界为什么开始质疑李真祐成绩的真实性？",
+              options: [
+                "A. 因为他在首尔一家旅馆身亡，现场留有便条",
+                "B. 因为他在2024年高考后直接被首尔大学录取",
+                "C. 因为他早期高考成绩较低，后来突然大幅跃升并在法学资格考试中获得满分，同时韩国近期利用 AI 作弊事件频发",
+                "D. 因为高丽大学公开表示他的考试成绩存在问题"
+              ],
+              ans: 2,
+              expl: "课文依据：第2—7段。第3段说明其早期高考成绩“均为较低等级”；第4—5段说明其2024、2026年成绩“大幅跃升”“获得优异成绩”；第2、6段说明其法学资格考试满分并出书；第7段：“随着韩国近期利用AI考试作弊事件频发，外界开始质疑其成绩的真实性。”"
+            },
+            {
+              id: "p4_3",
+              prompt: "3. 面对外界的质疑，李真祐原本打算怎样证明自己的实力？",
+              options: [
+                "A. 今年9月再出版一本介绍高分秘诀的书",
+                "B. 于19日通过直播现场做高考题",
+                "C. 主动前往律师事务所接受调查",
+                "D. 把自己的高考试卷交给媒体公开检查"
+              ],
+              ans: 1,
+              expl: "课文依据：第9段：“李真祐曾表态将于19日直播做高考题以证明实力，但未按时现身。”"
+            },
+            {
+              id: "p4_4",
+              prompt: "4. 李真祐去世后，警方采取了哪些措施？",
+              options: [
+                "A. 立即停止了与该案有关的所有调查",
+                "B. 搜查了其本人和亲属住所以及存放高考试卷的高中，并扣押了其手机等个人物品和高考试卷",
+                "C. 已经对他的同伙提起了诈骗罪指控",
+                "D. 正式确认现场的便条是遗书并宣布结案"
+              ],
+              ans: 1,
+              expl: "课文依据：第11段：“据韩国多家媒体报道，李真祐去世后，警方并未停止相关调查，近日搜查了其本人和亲属住所以及存放高考试卷的高中。”及第13段：“警方已扣押其手机等个人物品和高考试卷，将分析其是否作弊、作弊手段以及是否存在同伙。”"
+            }
+          ],
+          type2Title: "题型二：事件排序题",
+          type2Desc: "请根据课文内容，按时间先后顺序排列下列事件。",
+          orderPrompt: "5. 请使用右侧上下按钮调整下列事件的先后顺序（从最先发生到最后发生）：",
+          events: [
+            { id: "1", label: "①", text: "李真祐在2024年度和2026年度高考中成绩大幅跃升／优异，先后进入高丽大学和首尔大学。" },
+            { id: "2", label: "②", text: "两家律师事务所举报其涉嫌作弊，警方随即启动调查。" },
+            { id: "3", label: "③", text: "李真祐在2013年度和2018年度高考中成绩均为较低等级。" },
+            { id: "4", label: "④", text: "警方搜查相关住所与高中，并扣押其手机等物品和高考试卷以继续分析。" },
+            { id: "5", label: "⑤", text: "李真祐在法学资格考试中取得满分并出书，随着近期 AI 作弊事件频发，外界开始质疑其成绩真实性。" },
+            { id: "6", label: "⑥", text: "李真祐未按时现身直播，当天下午被发现在首尔一家旅馆身亡。" }
+          ],
+          correctOrder: ["3", "1", "5", "2", "6", "4"],
+          orderExpl: "正确顺序为：③ → ① → ⑤ → ② → ⑥ → ④。课文依据：③见第3段（2013与2018年度）；①见第4—5段（2024与2026年度）；⑤见第2、6—7段（今年法学考试满分、9月出书、外界质疑）；②见第8段（本月18日举报并启动调查）；⑥见第9—10段（19日未现身直播、当天下午身亡）；④见第11、13段（去世后搜查与扣押分析）。"
+        },
+        p5: {
+          title: "第五部分：开放性思考",
+          type: "题型：简答记录题",
+          desc: "请用关键词或一两句简短的话记录你的想法，为课堂讨论做准备。",
+          questions: [
+            { id: "q1", prompt: "1. 为什么这起事件引起了社会的广泛关注？" },
+            { id: "q2", prompt: "2. 你认为利用 AI 辅助学习和利用 AI 作弊之间的界限在哪里？" },
+            { id: "q3", prompt: "3. 在 AI 时代，学校应该如何保证考试的公平性？" }
+          ]
+        }
+      },
+      tc: {
+        ui: {
+          brandTitle: "CHIN 412/431 · 課前預習系統",
+          brandSub: "第一單元 · 泛讀課文 1（即時提交查看解析）",
+          hlOn: "生詞高亮：開",
+          hlOff: "生詞高亮：關",
+          hlHint: "點擊黃色高亮生詞可查看拼音與英文意思",
+          showDrawer: "展開側邊原文",
+          hideDrawer: "收起側邊原文",
+          resetAll: "重置全部",
+          resetConfirm: "確定要清空所有答題記錄和筆記嗎？",
+          articleBadge: "課文原文",
+          submitBtn: "提交答案",
+          submittedBtn: "已提交",
+          submitGroupBtn: "提交本組答案",
+          submitOrderBtn: "提交排序答案",
+          correctLabel: "回答正確！",
+          wrongLabel: "回答有誤。",
+          answerPrefix: "正確答案：",
+          explPrefix: "解析：",
+          orderUp: "上移",
+          orderDown: "下移",
+          selectPlaceholder: "請選擇對應字母…",
+          refListTitle: "右側常用表達",
+          notePlaceholder: "請用關鍵詞或一兩句簡短的話記錄你的想法…",
+          savedNoteHint: "內容已自動保存",
+          copyNotesBtn: "複製課前思考筆記",
+          printBtn: "列印 / 存為 PDF",
+          copiedToast: "已複製到剪貼簿，可直接貼上用於課堂討論！",
+          summaryTitle: "預習完成情況",
+          nav: [
+            { id: "sec-article", label: "課文原文" },
+            { id: "sec-p1", label: "一、詞彙搭配" },
+            { id: "sec-p2", label: "二、新聞常用表達" },
+            { id: "sec-p3", label: "三、正式與常用表達" },
+            { id: "sec-p4", label: "四、閱讀理解" },
+            { id: "sec-p5", label: "五、開放性思考" }
+          ]
+        },
+        article: {
+          title: "韓國警方調查已故“滿分學霸”涉嫌AI作弊案",
+          paragraphs: [
+            "新華社北京11月29日電 據韓國媒體29日報道，韓國一名涉嫌利用人工智能（AI）作弊獲得滿分的考生死亡後，警方繼續調查該案，以查明其是否作弊以及是否有同伙。",
+            "涉案考生名為李真祐（音譯），在今年舉行的韓國法學資格考試中取得滿分，成為首名滿分考生。",
+            "他曾參加2013年度和2018年度大學修學能力考試（高考），成績均為較低等級。",
+            "2024年度高考中，他成績突然大幅躍升，被高麗大學錄取。",
+            "2026年度高考中，他再次獲得優異成績，進入首爾大學。",
+            "李真祐在法學資格考試中獲得滿分後，今年9月出版一本書介紹高分秘訣，受到韓國國內關注。",
+            "隨著韓國近期利用AI考試作弊事件頻發，外界開始質疑其成績的真實性。",
+            "本月18日，兩家律師事務所舉報其涉嫌作弊，警方隨即啓動調查。",
+            "李真祐曾表態將於19日直播做高考題以證明實力，但未按時現身。",
+            "當天下午，他被發現在首爾一家旅館身亡，現場留有一張疑似遺書的便條。",
+            "據韓國多家媒體報道，李真祐去世後，警方並未停止相關調查，近日搜查了其本人和親屬住所以及存放高考試卷的高中。",
+            "搜查令所列罪名包括以欺騙手段妨害公務、妨害商業活動及詐騙。",
+            "警方已扣押其手機等個人物品和高考試卷，將分析其是否作弊、作弊手段以及是否存在同伙。"
+          ],
+          author: "（林芮竹）",
+          source: "來源：新華網客戶端，2026-11-30 08:22:59。責任編輯：張樵蘇。",
+          url: "https://app.xinhuanet.com/news/article.html?articleId=202611302153f063f66b498aa422f30f586d9293"
+        },
+        p1: {
+          title: "第一部分：詞彙搭配",
+          type: "題型：常用搭配選擇",
+          desc: "請從每題的四個選項中選出最符合語境和常用搭配的一項。",
+          items: [
+            { id: "p1_1", prompt: "1. 警方接到相關材料後，立即＿＿＿了正式調查。", options: ["A. 啓動", "B. 受到", "C. 表態", "D. 出版"], ans: 0, expl: "“啓動調查”是新聞中常見的動賓搭配，表示開始展開調查。" },
+            { id: "p1_2", prompt: "2. 這部反映校園生活的電影上映後，＿＿＿了廣大年輕觀眾的關注。", options: ["A. 查明", "B. 受到", "C. 利用", "D. 舉報"], ans: 1, expl: "“受到……關注”是固定常見搭配（課文原句為“受到韓國國內關注”）。" },
+            { id: "p1_3", prompt: "3. 因為報告中的數據來源不夠清楚，許多專家對這份數據的真實性表示＿＿＿。", options: ["A. 調查", "B. 表態", "C. 質疑", "D. 躍升"], ans: 2, expl: "“表示質疑”或“提出質疑”為常見搭配，表示對真實性、合理性產生懷疑。" },
+            { id: "p1_4", prompt: "4. 經過兩個月的仔細調查，警察終於＿＿＿了這起事故發生的原因。", options: ["A. 涉嫌", "B. 查明", "C. 舉報", "D. 啓動"], ans: 1, expl: "“查明原因／真相”指通過調查把原因或事實弄清楚。" },
+            { id: "p1_5", prompt: "5. 如果想成為一名專業律師，畢業後必須通過全國法律＿＿＿。", options: ["A. 資格考試", "B. 優異成績", "C. 欺騙手段", "D. 商業活動"], ans: 0, expl: "“資格考試”指獲得某種職業或專業許可的考試（如“法學資格考試”）。" },
+            { id: "p1_6", prompt: "6. 通過一年多的認真準備，她在這次漢語水平考試中＿＿＿了滿分。", options: ["A. 啓動", "B. 質疑", "C. 舉報", "D. 取得"], ans: 3, expl: "“取得滿分／成績”是常見搭配；“獲得”也可搭配“滿分／成績”。" },
+            { id: "p1_7", prompt: "7. 這名人員因＿＿＿非法使用他人信息，目前正在接受相關部門審查。", options: ["A. 涉嫌", "B. 出版", "C. 躍升", "D. 現身"], ans: 0, expl: "“涉嫌＋違法或違規行為”表示被懷疑做了某件違法或違規的事。" },
+            { id: "p1_8", prompt: "8. 新聞報道發布後，學校決定成立專門小組，對這件事進行全面＿＿＿。", options: ["A. 調查", "B. 表態", "C. 躍升", "D. 出版"], ans: 0, expl: "“進行全面調查”是新聞與正式報道中的常見搭配，表示深入核查事情經過。" },
+            { id: "p1_9", prompt: "9. 一些不法分子＿＿＿ AI 技術模仿他人聲音來進行詐騙，大家必須提高警惕。", options: ["A. 舉報", "B. 表態", "C. 利用", "D. 查明"], ans: 2, expl: "“利用……來……”表示把某種技術或條件當作工具來達到目的。" },
+            { id: "p1_10", prompt: "10. 面對記者的提問，公司負責人公開＿＿＿，稱公司絕不支持任何作弊行為。", options: ["A. 出版", "B. 表態", "C. 扣押", "D. 涉嫌"], ans: 1, expl: "“公開表態”表示公開發表自己的態度或立場。" },
+            { id: "p1_11", prompt: "11. 如果發現有人在考試中違規作弊，學生可以向學校教務處＿＿＿。", options: ["A. 舉報", "B. 躍升", "C. 取得", "D. 受到"], ans: 0, expl: "“向……舉報”表示向有關機構反映違法或違規行為。" },
+            { id: "p1_12", prompt: "12. 他每天堅持練習閱讀和寫作，半年後漢語水平＿＿＿。", options: ["A. 公開表態", "B. 大幅躍升", "C. 提出質疑", "D. 予以扣押"], ans: 1, expl: "“大幅躍升”形容成績、水平或排名在短時間內有很明顯的提高。" },
+            { id: "p1_13", prompt: "13. 她在全國大學生數學競賽中表現出色，最終獲得了＿＿＿。", options: ["A. 優異成績", "B. 欺騙手段", "C. 相關罪名", "D. 疑似便條"], ans: 0, expl: "“獲得優異成績”是常見搭配。" }
+          ]
+        },
+        p2: {
+          title: "第二部分：新聞常用表達",
+          type: "題型：上下文理解選擇題",
+          desc: "請根據課文上下文，選出對加粗新聞表達理解最準確的一項。",
+          items: [
+            {
+              id: "p2_1",
+              prompt: "1. 在“警方繼續調查<b>該案</b>，以查明<b>其</b>是否作弊”一句中，“該案”和“其”分別指代什麼？",
+              options: [
+                "A. 韓國 AI 作弊頻發的現象；警方",
+                "B. 涉嫌 AI 作弊的高分考生死亡及作弊案；這名涉嫌作弊的考生",
+                "C. 韓國法學資格考試；韓國媒體",
+                "D. 高考試卷；李真祐的同伙"
+              ],
+              ans: 1,
+              expl: "“該＋名詞”指代前文剛提到的事物，“該案”指“涉嫌 AI 作弊的高分考生死亡及作弊案”；“其”是書面語中的第三人稱代詞，這裡指代前文提到的“涉嫌作弊的考生”。"
+            },
+            {
+              id: "p2_2",
+              prompt: "2. 在“警方已扣押<b>其</b>手機等個人物品和高考試卷，將分析<b>其</b>是否作弊”一句中，兩個“其”指代的都是：",
+              options: ["A. 親屬", "B. 律師事務所", "C. 李真祐", "D. 韓國警方"],
+              ans: 2,
+              expl: "該句主語是警方，兩個“其”分別指“李真祐的（手機）”和“李真祐（是否作弊）”。"
+            },
+            {
+              id: "p2_3",
+              prompt: "3. 在“搜查令<b>所列罪名</b>包括……”一句中，“所列罪名”的意思是：",
+              options: [
+                "A. 警方已經證實的罪名",
+                "B. 搜查令上寫出的罪名",
+                "C. 考生自己承認的罪名",
+                "D. 法院決定取消的罪名"
+              ],
+              ans: 1,
+              expl: "“所＋動詞＋名詞”用來指代動作所涉及的對象，“所列罪名”指“搜查令上列出來的罪名”。"
+            },
+            {
+              id: "p2_4",
+              prompt: "4. 根據“所＋動詞＋（的）＋名詞”的用法，“警方<b>所取得的證據</b>”最準確的意思是：",
+              options: [
+                "A. 警方正在尋找的證據",
+                "B. 警方已經拿到的證據",
+                "C. 警方懷疑是假的證據",
+                "D. 別人送給警方的證據"
+              ],
+              ans: 1,
+              expl: "“所取得的證據”指“警方已經拿到／取得的證據”。"
+            },
+            {
+              id: "p2_5",
+              prompt: "5. 在“他曾參加2013年度和2018年度大學修學能力考試（高考），成績<b>均</b>為較低等級”中，“均”的意思最接近：",
+              options: ["A. 平均來說", "B. 兩次都", "C. 有時候", "D. 突然變成"],
+              ans: 1,
+              expl: "前文提到“2013年度和2018年度”兩次高考，“均”相當於“都”，這裡指“這兩次都”。"
+            },
+            {
+              id: "p2_6",
+              prompt: "6. 在“<b>據</b>韓國媒體29日<b>報道</b>，韓國一名涉嫌利用人工智能（AI）作弊獲得滿分的考生死亡後，警方繼續調查該案”一句中，“據……報道”的作用是：",
+              options: [
+                "A. 說明這件事發生的具體地點",
+                "B. 說明這條新聞信息的來源",
+                "C. 表示記者自己親眼看到了這件事",
+                "D. 表示警方已經完全查明了真相"
+              ],
+              ans: 1,
+              expl: "“據……報道”是新聞報道中的固定結構，用來說明消息或數據的來源。"
+            },
+            {
+              id: "p2_7",
+              prompt: "7. 比較下面兩句課文原句中的“以”，說法正確的一項是：<br>① 警方繼續調查該案，<b>以</b>查明其是否作弊以及是否有同伙。<br>② 搜查令所列罪名包括<b>以</b>欺騙手段妨害公務、妨害商業活動及詐騙。",
+              options: [
+                "A. ①②兩句中的“以”都表示目的",
+                "B. ①②兩句中的“以”都表示手段",
+                "C. ①句中的“以”表示目的，②句中的“以”表示手段",
+                "D. ①句中的“以”表示手段，②句中的“以”表示目的"
+              ],
+              ans: 2,
+              expl: "①句中“以”後接動詞短語“查明……”，表示調查的目的（相當於“為了”）；②句中“以”後接名詞短語“欺騙手段”，表示做事的方法或手段（相當於“用”）。"
+            },
+            {
+              id: "p2_8",
+              prompt: "8. 在“李真祐曾表態將<b>於</b>19日直播做高考題以證明實力”一句中，“於19日”的意思最接近日常口語中的：",
+              options: ["A. 從19號開始", "B. 到19號為止", "C. 在19號那一天", "D. 比19號更早"],
+              ans: 2,
+              expl: "“於＋時間”是書面語表達，相當於“在＋時間”，說明事情發生的具體時間。"
+            }
+          ]
+        },
+        p3: {
+          title: "第三部分：正式用語與常用表達",
+          type: "題型：配對題",
+          desc: "請將左側課文中的正式用語與右側意思最接近的常用中文表達進行配對。",
+          groups: [
+            {
+              id: "p3_g1",
+              title: "第一組（1—8）",
+              rows: [
+                { id: "1", term: "1. 已故", ans: "C", note: "“已故”作定語修飾人名或身份（如“已故作家”），不單獨作謂語。" },
+                { id: "2", term: "2. 以及／及", ans: "H", note: "在列舉多項事物時，“及”多用於最後兩項之間，語氣比“和”更正式。" },
+                { id: "3", term: "3. 是否", ans: "F", note: "“是否”多用於書面語，後直接接動詞或形容詞，不用口語“是不是……呢”的格式。" },
+                { id: "4", term: "4. 首名", ans: "G", note: "“首名”偏書面，常與身份名詞搭配，如“首名滿分考生”。" },
+                { id: "5", term: "5. 隨即", ans: "A", note: "“隨即”強調前一個動作完成後緊接著發生下一個動作，不用於催促別人。" },
+                { id: "6", term: "6. 未", ans: "D", note: "“未”只放在動詞或形容詞前（如“未現身”），不能像“沒有”那樣單獨回答問題。" },
+                { id: "7", term: "7. 當天", ans: "E", note: "“當天”指前文提到的那一天，常用於正式敘述或報道中。" },
+                { id: "8", term: "8. 近日", ans: "B", note: "“近日”常置於句首作時間狀語，比口語的“最近幾天”更簡潔正式。" }
+              ],
+              refs: [
+                { code: "A", text: "緊接著、馬上" },
+                { code: "B", text: "最近幾天" },
+                { code: "C", text: "已經去世的" },
+                { code: "D", text: "沒、還沒有" },
+                { code: "E", text: "那一天" },
+                { code: "F", text: "是不是、有沒有" },
+                { code: "G", text: "第一個" },
+                { code: "H", text: "和、還有" }
+              ]
+            },
+            {
+              id: "p3_g2",
+              title: "第二組（9—17）",
+              rows: [
+                { id: "9", term: "9. 身亡", ans: "E", note: "“身亡”偏書面，常用於新聞中意外、突發事件或案件導致的死亡。" },
+                { id: "10", term: "10. 躍升", ans: "C", note: "“躍升”比“提高”程度更強，強調大幅度、跳躍式的上升。" },
+                { id: "11", term: "11. 頻發", ans: "A", note: "“頻發”一般用於問題、事故、不良事件等，不用於積極的事情。" },
+                { id: "12", term: "12. 疑似", ans: "G", note: "“疑似”表示看起來很像、但尚未最終證實，常用於警方調查或新聞報道中。" },
+                { id: "13", term: "13. 現身", ans: "I", note: "“現身”多指在大家期待或關注中親自出現在公眾場合或約定地點。" },
+                { id: "14", term: "14. 涉案", ans: "B", note: "“涉案”專指與法律案件或調查事件有關，不能用於普通日常活動。" },
+                { id: "15", term: "15. 均", ans: "F", note: "“均”只用於書面語，日常口語交流一般直接用“都”。" },
+                { id: "16", term: "16. 本人", ans: "H", note: "“本人”多用於正式文件、新聞或手續中指代當事人自己（如“本人簽字”）。" },
+                { id: "17", term: "17. 住所", ans: "D", note: "“住所”是書面語，日常口語一般說“住的地方”或“家”。" }
+              ],
+              refs: [
+                { code: "A", text: "經常發生（多指問題或事故）" },
+                { code: "B", text: "跟案件有關的" },
+                { code: "C", text: "快速、大幅度地提高" },
+                { code: "D", text: "住的地方" },
+                { code: "E", text: "死亡、去世（多指因意外或案件）" },
+                { code: "F", text: "全部都" },
+                { code: "G", text: "看起來像、但還沒有確定" },
+                { code: "H", text: "當事人自己" },
+                { code: "I", text: "公開出現、露面" }
+              ]
+            }
+          ]
+        },
+        p4: {
+          title: "第四部分：閱讀理解",
+          type1Title: "題型一：選擇題",
+          type1Desc: "請根據課文內容，選出最準確的一項。",
+          mcItems: [
+            {
+              id: "p4_1",
+              prompt: "1. 這篇新聞主要報道了什麼事件？",
+              options: [
+                "A. 韓國首爾大學計劃改革法學資格考試制度",
+                "B. 一名涉嫌利用 AI 作弊獲得高分的韓國考生死亡後，警方繼續對該案展開調查",
+                "C. 韓國警方已經證實李真祐和同伙通過 AI 作弊考入首爾大學",
+                "D. 兩家律師事務所批評韓國高考制度存在嚴重問題"
+              ],
+              ans: 1,
+              expl: "課文依據：第1段：“據韓國媒體29日報道，韓國一名涉嫌利用人工智能（AI）作弊獲得滿分的考生死亡後，警方繼續調查該案，以查明其是否作弊以及是否有同伙。”（C 項把尚未查明的情況當成了已證實的事實。）"
+            },
+            {
+              id: "p4_2",
+              prompt: "2. 根據課文，外界為什麼開始質疑李真祐成績的真實性？",
+              options: [
+                "A. 因為他在首爾一家旅館身亡，現場留有便條",
+                "B. 因為他在2024年高考後直接被首爾大學錄取",
+                "C. 因為他早期高考成績較低，後來突然大幅躍升並在法學資格考試中獲得滿分，同時韓國近期利用 AI 作弊事件頻發",
+                "D. 因為高麗大學公開表示他的考試成績存在問題"
+              ],
+              ans: 2,
+              expl: "課文依據：第2—7段。第3段說明其早期高考成績“均為較低等級”；第4—5段說明其2024、2026年成績“大幅躍升”“獲得優異成績”；第2、6段說明其法學資格考試滿分並出書；第7段：“隨著韓國近期利用AI考試作弊事件頻發，外界開始質疑其成績的真實性。”"
+            },
+            {
+              id: "p4_3",
+              prompt: "3. 面對外界的質疑，李真祐原本打算怎樣證明自己的實力？",
+              options: [
+                "A. 今年9月再出版一本介紹高分秘訣的書",
+                "B. 於19日通過直播現場做高考題",
+                "C. 主動前往律師事務所接受調查",
+                "D. 把自己的高考試卷交給媒體公開檢查"
+              ],
+              ans: 1,
+              expl: "課文依據：第9段：“李真祐曾表態將於19日直播做高考題以證明實力，但未按時現身。”"
+            },
+            {
+              id: "p4_4",
+              prompt: "4. 李真祐去世後，警方採取了哪些措施？",
+              options: [
+                "A. 立即停止了與該案有關的所有調查",
+                "B. 搜查了其本人和親屬住所以及存放高考試卷的高中，並扣押了其手機等個人物品和高考試卷",
+                "C. 已經對他的同伙提起了詐騙罪指控",
+                "D. 正式確認現場的便條是遺書並宣布結案"
+              ],
+              ans: 1,
+              expl: "課文依據：第11段：“據韓國多家媒體報道，李真祐去世後，警方並未停止相關調查，近日搜查了其本人和親屬住所以及存放高考試卷的高中。”及第13段：“警方已扣押其手機等個人物品和高考試卷，將分析其是否作弊、作弊手段以及是否存在同伙。”"
+            }
+          ],
+          type2Title: "題型二：事件排序題",
+          type2Desc: "請根據課文內容，按時間先後順序排列下列事件。",
+          orderPrompt: "5. 請使用右側上下按鈕調整下列事件的先後順序（從最先發生到最後發生）：",
+          events: [
+            { id: "1", label: "①", text: "李真祐在2024年度和2026年度高考中成績大幅躍升／優異，先後進入高麗大學和首爾大學。" },
+            { id: "2", label: "②", text: "兩家律師事務所舉報其涉嫌作弊，警方隨即啓動調查。" },
+            { id: "3", label: "③", text: "李真祐在2013年度和2018年度高考中成績均為較低等級。" },
+            { id: "4", label: "④", text: "警方搜查相關住所與高中，並扣押其手機等物品和高考試卷以繼續分析。" },
+            { id: "5", label: "⑤", text: "李真祐在法學資格考試中取得滿分並出書，隨著近期 AI 作弊事件頻發，外界開始質疑其成績真實性。" },
+            { id: "6", label: "⑥", text: "李真祐未按時現身直播，當天下午被發現在首爾一家旅館身亡。" }
+          ],
+          correctOrder: ["3", "1", "5", "2", "6", "4"],
+          orderExpl: "正確順序為：③ → ① → ⑤ → ② → ⑥ → ④。課文依據：③見第3段（2013與2018年度）；①見第4—5段（2024與2026年度）；⑤見第2、6—7段（今年法學考試滿分、9月出書、外界質疑）；②見第8段（本月18日舉報並啓動調查）；⑥見第9—10段（19日未現身直播、當天下午身亡）；④見第11、13段（去世後搜查與扣押分析）。"
+        },
+        p5: {
+          title: "第五部分：開放性思考",
+          type: "題型：簡答記錄題",
+          desc: "請用關鍵詞或一兩句簡短的話記錄你的想法，為課堂討論做準備。",
+          questions: [
+            { id: "q1", prompt: "1. 為什麼這起事件引起了社會的廣泛關注？" },
+            { id: "q2", prompt: "2. 你認為利用 AI 輔助學習和利用 AI 作弊之間的界限在哪裡？" },
+            { id: "q3", prompt: "3. 在 AI 時代，學校應該如何保證考試的公平性？" }
+          ]
+        }
+      }
+    };
+
+    const STORAGE_KEY = "chin412_unit1_reading1_preview_v2";
+
+    function getDefaultState() {
+      return {
+        lang: "sc",
+        fontSize: "16px",
+        fontKey: "md",
+        drawerOpen: false,
+        showHighlights: true,
+        mcSelected: {},
+        mcSubmitted: {},
+        matchSelected: { p3_g1: {}, p3_g2: {} },
+        matchSubmitted: { p3_g1: false, p3_g2: false },
+        order: ["1", "2", "3", "4", "5", "6"],
+        orderSubmitted: false,
+        notes: { q1: "", q2: "", q3: "" }
+      };
+    }
+
+    let state = loadState();
+    let activeVocabButton = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...getDefaultState(),
+          ...parsed,
+          matchSelected: {
+            p3_g1: (parsed.matchSelected && parsed.matchSelected.p3_g1) || {},
+            p3_g2: (parsed.matchSelected && parsed.matchSelected.p3_g2) || {}
+          },
+          matchSubmitted: {
+            p3_g1: !!(parsed.matchSubmitted && parsed.matchSubmitted.p3_g1),
+            p3_g2: !!(parsed.matchSubmitted && parsed.matchSubmitted.p3_g2)
+          },
+          notes: { q1: "", q2: "", q3: "", ...(parsed.notes || {}) }
+        };
+      } catch {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function setLang(lang) {
+      closePopover();
+      state.lang = lang;
+      saveState();
+      render();
+    }
+
+    function setFontSize(size, key) {
+      closePopover();
+      state.fontSize = size;
+      state.fontKey = key;
+      saveState();
+      applyDisplayPrefs();
+    }
+
+    function toggleHighlights() {
+      closePopover();
+      state.showHighlights = !state.showHighlights;
+      saveState();
+      render();
+    }
+
+    function toggleDrawer() {
+      closePopover();
+      state.drawerOpen = !state.drawerOpen;
+      saveState();
+      renderLayoutDrawer();
+    }
+
+    function resetAll() {
+      closePopover();
+      const d = DATA[state.lang];
+      if (!confirm(d.ui.resetConfirm)) return;
+      const keepLang = state.lang;
+      const keepFont = state.fontSize;
+      const keepKey = state.fontKey;
+      const keepHl = state.showHighlights;
+      state = getDefaultState();
+      state.lang = keepLang;
+      state.fontSize = keepFont;
+      state.fontKey = keepKey;
+      state.showHighlights = keepHl;
+      saveState();
+      render();
+    }
+
+    function applyDisplayPrefs() {
+      document.documentElement.style.setProperty("--font-size", state.fontSize);
+      document.body.classList.toggle("lang-tc", state.lang === "tc");
+      document.getElementById("btn-sc").classList.toggle("active", state.lang === "sc");
+      document.getElementById("btn-tc").classList.toggle("active", state.lang === "tc");
+      ["sm", "md", "lg"].forEach(k => {
+        document.getElementById("font-" + k).classList.toggle("active", state.fontKey === k);
+      });
+      const d = DATA[state.lang];
+      const hlBtn = document.getElementById("btn-toggle-hl");
+      hlBtn.textContent = state.showHighlights ? d.ui.hlOn : d.ui.hlOff;
+      hlBtn.classList.toggle("btn-hl-active", state.showHighlights);
+    }
+
+    function renderLayoutDrawer() {
+      const d = DATA[state.lang];
+      const layout = document.getElementById("main-layout");
+      const btn = document.getElementById("btn-toggle-drawer");
+      layout.classList.toggle("with-drawer", state.drawerOpen);
+      btn.textContent = state.drawerOpen ? d.ui.hideDrawer : d.ui.showDrawer;
+    }
+
+    // 精准将对应生词在首次出现处高亮为可点击按钮
+    function formatHighlightedText(text, vocabIds, lang) {
+      if (!state.showHighlights || !vocabIds || vocabIds.length === 0) {
+        return escapeHtml(text);
+      }
+
+      // 找出每个生词在当前段中的首次出现区间，避免与HTML属性冲突
+      const spans = [];
+      vocabIds.forEach(vid => {
+        const entry = VOCAB_DICT[vid];
+        if (!entry) return;
+        const word = entry[lang];
+        const idx = text.indexOf(word);
+        if (idx !== -1) {
+          spans.push({ start: idx, end: idx + word.length, vid, word });
+        }
+      });
+
+      spans.sort((a, b) => a.start - b.start);
+
+      // 过滤任何重叠区间（保底安全）
+      const cleanSpans = [];
+      let cursor = 0;
+      spans.forEach(sp => {
+        if (sp.start >= cursor) {
+          cleanSpans.push(sp);
+          cursor = sp.end;
+        }
+      });
+
+      let out = "";
+      let pos = 0;
+      cleanSpans.forEach(sp => {
+        if (sp.start > pos) {
+          out += escapeHtml(text.slice(pos, sp.start));
+        }
+        out += `<button type="button" class="vocab-hl" data-vid="${sp.vid}" onclick="openVocabPopover(event, '${sp.vid}')">${escapeHtml(sp.word)}</button>`;
+        pos = sp.end;
+      });
+      if (pos < text.length) {
+        out += escapeHtml(text.slice(pos));
+      }
+      return out;
+    }
+
+    function openVocabPopover(event, vid) {
+      event.stopPropagation();
+      const btn = event.currentTarget;
+      const entry = VOCAB_DICT[vid];
+      if (!entry) return;
+
+      if (activeVocabButton === btn && document.getElementById("vocab-popover").classList.contains("open")) {
+        closePopover();
+        return;
+      }
+
+      if (activeVocabButton) activeVocabButton.classList.remove("active");
+      activeVocabButton = btn;
+      btn.classList.add("active");
+
+      document.getElementById("vp-word").textContent = entry[state.lang];
+      document.getElementById("vp-pinyin").textContent = entry.py;
+      document.getElementById("vp-pos").textContent = entry.pos;
+      document.getElementById("vp-en").textContent = entry.en;
+
+      const pop = document.getElementById("vocab-popover");
+      pop.classList.add("open");
+
+      // 计算气泡位置，确保不超出屏幕边界
+      const rect = btn.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      const margin = 10;
+
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+
+      let top = rect.bottom + 8;
+      if (top + popRect.height > window.innerHeight - margin) {
+        top = rect.top - popRect.height - 8;
+      }
+      if (top < margin) top = margin;
+
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    function closePopover() {
+      const pop = document.getElementById("vocab-popover");
+      if (pop) pop.classList.remove("open");
+      if (activeVocabButton) {
+        activeVocabButton.classList.remove("active");
+        activeVocabButton = null;
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      const pop = document.getElementById("vocab-popover");
+      if (!pop.classList.contains("open")) return;
+      if (!pop.contains(e.target) && !e.target.classList.contains("vocab-hl")) {
+        closePopover();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closePopover();
+    });
+
+    window.addEventListener("scroll", function () {
+      if (document.getElementById("vocab-popover").classList.contains("open")) {
+        closePopover();
+      }
+    }, { passive: true });
+
+    function computeStats() {
+      const d = DATA[state.lang];
+      const allMc = [...d.p1.items, ...d.p2.items, ...d.p4.mcItems];
+      let total = allMc.length + 17 + 1;
+      let done = 0;
+      let correct = 0;
+
+      allMc.forEach(item => {
+        if (state.mcSubmitted[item.id]) {
+          done += 1;
+          if (state.mcSelected[item.id] === item.ans) correct += 1;
+        }
+      });
+
+      d.p3.groups.forEach(g => {
+        if (state.matchSubmitted[g.id]) {
+          done += g.rows.length;
+          g.rows.forEach(r => {
+            if (state.matchSelected[g.id][r.id] === r.ans) correct += 1;
+          });
+        }
+      });
+
+      if (state.orderSubmitted) {
+        done += 1;
+        if (JSON.stringify(state.order) === JSON.stringify(d.p4.correctOrder)) {
+          correct += 1;
+        }
+      }
+
+      return { total, done, correct };
+    }
+
+    function updateProgressBar() {
+      const { total, done, correct } = computeStats();
+      const pct = Math.round((done / total) * 100);
+      const isTc = state.lang === "tc";
+      document.getElementById("ui-progress-text").textContent =
+        isTc ? `已完成 ${done} / ${total} 項` : `已完成 ${done} / ${total} 项`;
+      document.getElementById("ui-score-text").textContent =
+        done === 0
+          ? "得分：--"
+          : (isTc ? `答對：${correct} / ${done}` : `答对：${correct} / ${done}`);
+      document.getElementById("ui-progress-fill").style.width = pct + "%";
+
+      const sumEl = document.getElementById("summary-stats-text");
+      if (sumEl) {
+        sumEl.textContent = isTc
+          ? `客觀題已完成 ${done} / ${total} 項，目前答對 ${correct} 項。`
+          : `客观题已完成 ${done} / ${total} 项，目前答对 ${correct} 项。`;
+      }
+    }
+
+    function buildArticleHTML(d) {
+      const lang = state.lang;
+      const titleHtml = formatHighlightedText(d.article.title, TITLE_HIGHLIGHTS, lang);
+      const parasHtml = d.article.paragraphs.map((p, idx) =>
+        `<p>${formatHighlightedText(p, PARA_HIGHLIGHTS[idx], lang)}</p>`
+      ).join("");
+
+      return `
+        <div class="article-top-row">
+          <span class="article-badge">${d.ui.articleBadge}</span>
+          ${state.showHighlights ? `<span class="article-hint">${d.ui.hlHint}</span>` : ""}
+        </div>
+        <h1 class="article-title">${titleHtml}</h1>
+        <div class="article-body">
+          ${parasHtml}
+          <p>${escapeHtml(d.article.author)}</p>
+        </div>
+        <div class="article-meta">
+          <div>${escapeHtml(d.article.source)}</div>
+          <div>${escapeHtml(d.article.url)}</div>
+        </div>
+      `;
+    }
+
+    function renderMcCard(item, singleCol = false) {
+      const d = DATA[state.lang];
+      const sel = state.mcSelected[item.id];
+      const sub = !!state.mcSubmitted[item.id];
+      const isOk = sub && sel === item.ans;
+
+      return `
+        <div class="q-item" id="card-${item.id}">
+          <p class="q-prompt">${item.prompt}</p>
+          <div class="options-grid ${singleCol ? "single-col" : ""}">
+            ${item.options.map((opt, idx) => {
+              let cls = "opt-label";
+              if (sub) {
+                cls += " locked";
+                if (idx === item.ans) cls += " correct-opt";
+                else if (idx === sel) cls += " wrong-opt";
+              } else if (idx === sel) {
+                cls += " selected";
+              }
+              return `
+                <label class="${cls}">
+                  <input type="radio" name="${item.id}" value="${idx}"
+                    ${sel === idx ? "checked" : ""}
+                    ${sub ? "disabled" : ""}
+                    onchange="selectMc('${item.id}', ${idx})" />
+                  <span>${opt}</span>
+                </label>
+              `;
+            }).join("")}
+          </div>
+          <div class="q-actions">
+            <button class="btn btn-primary"
+              ${sel === undefined || sub ? "disabled" : ""}
+              onclick="submitMc('${item.id}')">
+              ${sub ? d.ui.submittedBtn : d.ui.submitBtn}
+            </button>
+          </div>
+          ${sub ? `
+            <div class="feedback-box ${isOk ? "ok" : "err"}">
+              <div><strong>${isOk ? d.ui.correctLabel : d.ui.wrongLabel}</strong>
+              ${!isOk ? `<span>${d.ui.answerPrefix}${item.options[item.ans]}</span>` : ""}</div>
+              <div><strong>${d.ui.explPrefix}</strong>${item.expl}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function selectMc(qid, idx) {
+      if (state.mcSubmitted[qid]) return;
+      state.mcSelected[qid] = idx;
+      saveState();
+      rerenderMcCard(qid);
+    }
+
+    function submitMc(qid) {
+      if (state.mcSelected[qid] === undefined) return;
+      state.mcSubmitted[qid] = true;
+      saveState();
+      rerenderMcCard(qid);
+      updateProgressBar();
+    }
+
+    function findMcItem(qid) {
+      const d = DATA[state.lang];
+      const all = [...d.p1.items, ...d.p2.items, ...d.p4.mcItems];
+      return { item: all.find(x => x.id === qid), singleCol: !qid.startsWith("p1_") };
+    }
+
+    function rerenderMcCard(qid) {
+      const el = document.getElementById("card-" + qid);
+      if (!el) return;
+      const { item, singleCol } = findMcItem(qid);
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderMcCard(item, singleCol).trim();
+      el.replaceWith(tmp.firstElementChild);
+    }
+
+    function renderMatchGroup(group) {
+      const d = DATA[state.lang];
+      const sub = !!state.matchSubmitted[group.id];
+      const selMap = state.matchSelected[group.id] || {};
+      const allPicked = group.rows.every(r => selMap[r.id]);
+      let okCount = 0;
+      if (sub) {
+        group.rows.forEach(r => {
+          if (selMap[r.id] === r.ans) okCount += 1;
+        });
+      }
+
+      return `
+        <div class="q-item" id="card-${group.id}">
+          <p class="q-prompt">${group.title}</p>
+          <div class="match-layout">
+            <div class="match-rows">
+              ${group.rows.map(r => {
+                const picked = selMap[r.id] || "";
+                const rowOk = sub && picked === r.ans;
+                const rowCls = sub ? (rowOk ? "is-ok" : "is-err") : "";
+                return `
+                  <div class="match-row ${rowCls}">
+                    <span class="match-term">${r.term}</span>
+                    <select class="match-select" ${sub ? "disabled" : ""}
+                      onchange="selectMatch('${group.id}', '${r.id}', this.value)">
+                      <option value="">${d.ui.selectPlaceholder}</option>
+                      ${group.refs.map(ref => `
+                        <option value="${ref.code}" ${picked === ref.code ? "selected" : ""}>
+                          ${ref.code}. ${ref.text}
+                        </option>
+                      `).join("")}
+                    </select>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="match-ref-box">
+              <h4>${d.ui.refListTitle}</h4>
+              ${group.refs.map(ref => `<div class="match-ref-item"><b>${ref.code}.</b> ${ref.text}</div>`).join("")}
+            </div>
+          </div>
+          <div class="q-actions">
+            <button class="btn btn-primary"
+              ${!allPicked || sub ? "disabled" : ""}
+              onclick="submitMatch('${group.id}')">
+              ${sub ? d.ui.submittedBtn : d.ui.submitGroupBtn}
+            </button>
+          </div>
+          ${sub ? `
+            <div class="feedback-box ${okCount === group.rows.length ? "ok" : "err"}">
+              <div><strong>${state.lang === "tc" ? `本組答對 ${okCount} / ${group.rows.length} 題。` : `本组答对 ${okCount} / ${group.rows.length} 题。`}</strong></div>
+              <ul class="match-notes-list">
+                ${group.rows.map(r => {
+                  const ansRef = group.refs.find(x => x.code === r.ans);
+                  const userOk = selMap[r.id] === r.ans;
+                  return `<li>${userOk ? "✓" : "✗"} <b>${r.term}</b> → <b>${r.ans}. ${ansRef.text}</b>（${r.note}）</li>`;
+                }).join("")}
+              </ul>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function selectMatch(groupId, rowId, val) {
+      if (state.matchSubmitted[groupId]) return;
+      state.matchSelected[groupId][rowId] = val;
+      saveState();
+      rerenderMatchGroup(groupId);
+    }
+
+    function submitMatch(groupId) {
+      state.matchSubmitted[groupId] = true;
+      saveState();
+      rerenderMatchGroup(groupId);
+      updateProgressBar();
+    }
+
+    function rerenderMatchGroup(groupId) {
+      const d = DATA[state.lang];
+      const group = d.p3.groups.find(g => g.id === groupId);
+      const el = document.getElementById("card-" + groupId);
+      if (!el || !group) return;
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderMatchGroup(group).trim();
+      el.replaceWith(tmp.firstElementChild);
+    }
+
+    function renderOrdering() {
+      const d = DATA[state.lang];
+      const sub = state.orderSubmitted;
+      const isAllOk = sub && JSON.stringify(state.order) === JSON.stringify(d.p4.correctOrder);
+      const eventMap = Object.fromEntries(d.p4.events.map(e => [e.id, e]));
+
+      return `
+        <div class="q-item" id="card-ordering">
+          <p class="q-prompt">${d.p4.orderPrompt}</p>
+          <div class="order-list">
+            ${state.order.map((evId, idx) => {
+              const ev = eventMap[evId];
+              const posOk = sub && d.p4.correctOrder[idx] === evId;
+              const cls = sub ? (posOk ? "is-ok" : "is-err") : "";
+              return `
+                <div class="order-card ${cls}">
+                  <div class="order-left">
+                    <span class="order-step">${idx + 1}</span>
+                    <div><b>${ev.label}</b> ${ev.text}</div>
+                  </div>
+                  <div class="order-btns">
+                    <button class="icon-btn" title="${d.ui.orderUp}"
+                      ${sub || idx === 0 ? "disabled" : ""}
+                      onclick="moveOrder(${idx}, -1)">↑</button>
+                    <button class="icon-btn" title="${d.ui.orderDown}"
+                      ${sub || idx === state.order.length - 1 ? "disabled" : ""}
+                      onclick="moveOrder(${idx}, 1)">↓</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+          <div class="q-actions">
+            <button class="btn btn-primary" ${sub ? "disabled" : ""} onclick="submitOrder()">
+              ${sub ? d.ui.submittedBtn : d.ui.submitOrderBtn}
+            </button>
+          </div>
+          ${sub ? `
+            <div class="feedback-box ${isAllOk ? "ok" : "err"}">
+              <div><strong>${isAllOk ? d.ui.correctLabel : d.ui.wrongLabel}</strong></div>
+              <div><strong>${d.ui.explPrefix}</strong>${d.p4.orderExpl}</div>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function moveOrder(idx, delta) {
+      if (state.orderSubmitted) return;
+      const target = idx + delta;
+      if (target < 0 || target >= state.order.length) return;
+      const arr = [...state.order];
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      state.order = arr;
+      saveState();
+      rerenderOrdering();
+    }
+
+    function submitOrder() {
+      state.orderSubmitted = true;
+      saveState();
+      rerenderOrdering();
+      updateProgressBar();
+    }
+
+    function rerenderOrdering() {
+      const el = document.getElementById("card-ordering");
+      if (!el) return;
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderOrdering().trim();
+      el.replaceWith(tmp.firstElementChild);
+    }
+
+    function updateNote(qid, val) {
+      state.notes[qid] = val;
+      saveState();
+    }
+
+    function copyNotes() {
+      const d = DATA[state.lang];
+      const { total, done, correct } = computeStats();
+      const lines = [
+        d.ui.brandTitle + " - " + d.article.title,
+        state.lang === "tc" ? `客觀題進度：${done}/${total}（答對 ${correct} 項）` : `客观题进度：${done}/${total}（答对 ${correct} 项）`,
+        "",
+        d.p5.title
+      ];
+      d.p5.questions.forEach(q => {
+        lines.push(q.prompt);
+        lines.push("→ " + (state.notes[q.id].trim() || (state.lang === "tc" ? "（未填寫）" : "（未填写）")));
+        lines.push("");
+      });
+      const text = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(d.ui.copiedToast));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(d.ui.copiedToast);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function render() {
+      const d = DATA[state.lang];
+      applyDisplayPrefs();
+      renderLayoutDrawer();
+
+      document.getElementById("ui-brand-title").textContent = d.ui.brandTitle;
+      document.getElementById("ui-brand-sub").textContent = d.ui.brandSub;
+      document.getElementById("btn-reset-all").textContent = d.ui.resetAll;
+
+      document.getElementById("nav-strip").innerHTML = d.ui.nav.map(n =>
+        `<a class="nav-chip" href="#${n.id}">${n.label}</a>`
+      ).join("");
+
+      const articleHtml = buildArticleHTML(d);
+      document.getElementById("drawer-panel").innerHTML = articleHtml;
+
+      document.getElementById("main-col").innerHTML = `
+        <section class="card" id="sec-article">
+          ${articleHtml}
+        </section>
+
+        <section class="card" id="sec-p1">
+          <div class="sec-head">
+            <h2 class="sec-title">${d.p1.title}</h2>
+            <p class="sec-meta"><span class="tag-type">${d.p1.type}</span>${d.p1.desc}</p>
+          </div>
+          ${d.p1.items.map(item => renderMcCard(item, false)).join("")}
+        </section>
+
+        <section class="card" id="sec-p2">
+          <div class="sec-head">
+            <h2 class="sec-title">${d.p2.title}</h2>
+            <p class="sec-meta"><span class="tag-type">${d.p2.type}</span>${d.p2.desc}</p>
+          </div>
+          ${d.p2.items.map(item => renderMcCard(item, true)).join("")}
+        </section>
+
+        <section class="card" id="sec-p3">
+          <div class="sec-head">
+            <h2 class="sec-title">${d.p3.title}</h2>
+            <p class="sec-meta"><span class="tag-type">${d.p3.type}</span>${d.p3.desc}</p>
+          </div>
+          ${d.p3.groups.map(g => renderMatchGroup(g)).join("")}
+        </section>
+
+        <section class="card" id="sec-p4">
+          <div class="sec-head">
+            <h2 class="sec-title">${d.p4.title}</h2>
+          </div>
+          <div class="sub-block-head">
+            <h3>${d.p4.type1Title}</h3>
+            <p>${d.p4.type1Desc}</p>
+          </div>
+          ${d.p4.mcItems.map(item => renderMcCard(item, true)).join("")}
+
+          <div class="sub-block-head">
+            <h3>${d.p4.type2Title}</h3>
+            <p>${d.p4.type2Desc}</p>
+          </div>
+          ${renderOrdering()}
+        </section>
+
+        <section class="card" id="sec-p5">
+          <div class="sec-head">
+            <h2 class="sec-title">${d.p5.title}</h2>
+            <p class="sec-meta"><span class="tag-type">${d.p5.type}</span>${d.p5.desc}</p>
+          </div>
+          ${d.p5.questions.map(q => `
+            <div class="q-item">
+              <p class="q-prompt">${q.prompt}</p>
+              <textarea class="note-area"
+                placeholder="${d.ui.notePlaceholder}"
+                oninput="updateNote('${q.id}', this.value)">${escapeHtml(state.notes[q.id] || "")}</textarea>
+            </div>
+          `).join("")}
+
+          <div class="summary-bar">
+            <div>
+              <strong>${d.ui.summaryTitle}：</strong>
+              <span id="summary-stats-text"></span>
+              <span style="color:var(--muted);font-size:0.86em;margin-left:8px;">（${d.ui.savedNoteHint}）</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="copyNotes()">${d.ui.copyNotesBtn}</button>
+              <button class="btn" onclick="window.print()">${d.ui.printBtn}</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      updateProgressBar();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
